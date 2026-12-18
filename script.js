@@ -360,3 +360,37 @@ if (location.protocol === 'file:') {
 } else {
   loadList(readWebFile);
 }
+
+// 9. ユーザーによる問題の投稿
+const repository = 'ryoyaend/hexagonal-numberlink';
+
+byId('submitPuzzle').onclick = () => {
+  try {
+    const data = byId('source').value.trim();
+
+    // 盤面の入力形式を確認する
+    readPuzzle(data);
+
+    // GitHub Issuesの投稿用URLを作成する
+    const link = new URL(
+      'https://github.com/' + repository + '/issues/new'
+    );
+
+    // タイトルと本文を設定する
+    link.searchParams.set('title', '[HEX LINK] 盤面投稿');
+    link.searchParams.set('body', '```text\n' + data + '\n```');
+
+    // URLが長すぎる場合
+    if (link.href.length > 7500) {
+      throw Error('盤面が大きいため、GitHubのIssueに直接貼り付けてください。');
+    }
+
+    byId('error').textContent = '';
+
+    // 新しいタブでGitHubを開く
+    window.open(link.href, '_blank', 'noopener,noreferrer');
+
+  } catch (error) {
+    byId('error').textContent = error.message;
+  }
+};
