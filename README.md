@@ -66,7 +66,7 @@
 
 4. 作成した Issue のタイトル横にある番号 `#4` を確認する。
 
-URLが長すぎる場合はリポジトリの **Issue -> Nex issue** から本文に盤面データだけを貼り付けてください。投稿できる盤面は最大16,000文字です。
+URLが長すぎる場合はリポジトリの **Issue -> New issue** から本文に盤面データだけを貼り付けてください。投稿できる盤面は最大16,000文字です。
 
 ### 管理者（ryoend）
 
@@ -93,6 +93,12 @@ post_4.txt 投稿問題 #4
 ```text
 git pull --ff-only origin main
 ```
+
+```text
+git pull
+```
+
+5. Issues で該当する Issue を選択し、`Marked as` を `Compreted`
 
 ## 参考
 
