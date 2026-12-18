@@ -64,23 +64,23 @@
 
 3. 投稿先と盤面を確認し、本文のコードブロックには盤面データだけを残してIssueを作成する。公開リポジトリでは、承認前から本文とアカウント名が公開されます。
 
-4. 作成した Issue のタイトル横にある番号を確認する。
+4. 作成した Issue のタイトル横にある番号 `#4` を確認する。
 
-URLが長すぎる場合はリポジトリの Issue -> Nex issue から本文に盤面データだけを貼り付けてください。投稿できる盤面は最大16,000文字です。
+URLが長すぎる場合はリポジトリの **Issue -> Nex issue** から本文に盤面データだけを貼り付けてください。投稿できる盤面は最大16,000文字です。
 
 ### 管理者（ryoend）
 
-1. Issues で投稿を開き、盤面と解を確認します。自動検査は入力形式や座標などに限られる。解の存在や一意性は必要に応じてsolverを利用。
+1. **Issues** で投稿を開き、盤面と解を確認します。自動検査は入力形式や座標などに限られる。解の存在や一意性は必要に応じてsolverを利用。
 
-2. Actions -> HEX LINK Pages -> Run workflow を開く。
+2. **Actions -> HEX LINK Pages -> Run workflow** を開く。
 
-3. branch に main を選び、「承認するIssue番号」に数字だけを入力する。例えば #4 なら 4 。
+3. branch に `main` を選び、「承認するIssue番号」に数字だけを入力する。例えば `#4` なら `4` 。
 
 #### 公開結果を確認する
 
-1. Actions で build と deploy が両方成功したことを確認する。
+1. Actions で `build` と `deploy` が両方成功したことを確認する。
 
-2. Issue #4 の場合、GitHub 上に puzzles/post_5.txt が作成され、puzzles/list.txt の末尾に次の行が追加される。
+2. Issue #4 の場合、GitHub 上に `puzzles/post_5.txt` が作成され、`puzzles/list.txt` の末尾に次の行が追加される。
 
 ```text
 post_t.txt 投稿問題 #4
@@ -88,7 +88,7 @@ post_t.txt 投稿問題 #4
 
 3. 公開サイトを再読み込みし、一覧から「投稿問題 #4」を選んで盤面を確認する。確認後、対応する Issue を手動で閉じる。
 
-4. GitHub Actions が変更をコミットして push するために、手元の main も VSCode の「プル」または次のコマンドで更新する。
+4. GitHub Actions が変更をコミットして push するために、手元の `main` も VSCode の「プル」または次のコマンドで更新する。
 
 ```text
 git pull --ff-only origin main
