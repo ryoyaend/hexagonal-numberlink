@@ -1,0 +1,132 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六角格子ナンバーリンク</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6ef;color:#183c38;font:15px system-ui,sans-serif;margin:auto;width:min(94%,960px)}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:22px 0;border-bottom:1px solid #d5dfd8}strong{letter-spacing:2px;font-size:17px}strong b{color:#098578;font-size:26px;vertical-align:middle}h1{font-size:clamp(21px,4vw,32px);margin:28px 0 18px}button,select,summary,input,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer;font-weight:600;font-size:14px}button,select{border:1px solid #cfdbd4;background:white;padding:10px 14px;border-radius:12px}button:hover,select:hover{background:#eef7f3}button:disabled{opacity:.45}button.primary{background:#136659;color:white;border:none}main{display:grid;grid-template-columns:1fr 290px;gap:22px;align-items:start}article,aside,dialog{background:white;border:1px solid #dee5df;border-radius:22px;padding:22px;box-shadow:0 5px 18px #16373205}article{background:#edf3ed}svg{display:block;width:100%;height:min(55vh,470px);touch-action:none;user-select:none;cursor:crosshair;margin:10px auto}text{pointer-events:none;font:bold 20px system-ui;fill:white}polygon:hover{fill:#f7f9ec}footer{justify-content:center}small,aside p{color:#59716d}aside p{line-height:1.85;font-size:14px}h2{font-size:17px;margin:0 0 14px}hr{border:0;border-top:1px solid #e4ebe6;margin:20px 0}progress{width:100%;accent-color:#118273;height:12px;margin:8px 0 14px}#status{font-weight:bold;color:#097467;min-height:24px}dialog{width:min(94%,500px);color:inherit}dialog::backdrop{background:#10282566}textarea,input{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid #bdcec8;border-radius:9px}textarea{font:16px monospace}#error{color:#ab3931}#dots{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}#dots span{border-radius:50%;padding:5px;min-width:32px;text-align:center;font-weight:bold}#win{background:#fff0bd;border-radius:10px;text-align:center;padding:10px;font-weight:bold}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:12px}header{padding:12px 0}article,aside{padding:14px}svg{height:min(90vw,49vh)}h1{margin:16px 0}button,select{padding:9px}strong{font-size:14px}}
+</style>
+<header><strong><b>⬡</b> HEX LINK</strong><button id="edit" class="primary">＋ 盤面を指定</button></header>
+<h1>六角格子ナンバーリンク</h1>
+<main><article><nav><select id="choice" aria-label="問題選択"><option>01　六角形</option><option>02　4 × 4</option><option>03　6 × 6</option><option hidden>カスタム</option></select><small id="size"></small></nav>
+<svg id="board" aria-label="ナンバーリンク盤面"></svg><p hidden id="win">クリア！ 全マスをつなぎました</p>
+<footer><button id="undo">↶ 一手戻す</button><button id="clearAll">リセット</button></footer></article>
+<aside><h2>進み具合</h2><div class="row">接続したペア<b id="count"></b></div><div id="dots"></div><div class="row">使用マス<b id="used"></b></div><progress id="bar"></progress><div id="status" aria-live="polite"></div><hr><h2>遊び方</h2><p>同じ数字をドラッグでつなぎ、すべてのマスを使いましょう。指でも操作できます。</p><p>線の交差や重なりはできません。同じ線が自分自身に隣り合う遠回りも禁止です。</p><p>線を逆になぞると短くできます。数字をタップすると、その線だけ消せます。</p></aside></main>
+<dialog id="modal"><nav><b>盤面を指定</b><button id="closeBtn">閉じる</button></nav><p>ソルバー用の問題ファイルを選ぶか、下に入力してください。</p><input id="file" type="file" accept=".txt,text/plain"><details><summary>入力形式を見る</summary><p>長方形の先頭行は「行数 列数 ペア数」。不規則盤面は「irregular 行数 列数 ペア数 マス数」に続けて各マスの行・列を列挙します。</p><p>簡易形式は「--shape 3,4,5,4,3」。各行を中央寄せし、左端の列番号は最大行長との差の半分を切り捨てて 1 を足します。</p><p>どの場合も最後に各ペアの「行1 列1 行2 列2」を1行ずつ指定します。左上は (1,1) で偶数行は右に半マスずれます。</p></details><textarea rows="8" id="source" aria-label="問題データ"></textarea><p id="error" role="alert"></p><button id="apply" class="primary">この盤面で遊ぶ</button></dialog>
+<script>
+const $=id=>document.getElementById(id), svg=$('board'), menu=$('choice')
+const examples=[`--shape 3,4,5,4,3
+3 1 2 2
+1 2 1 4
+2 4 4 4
+4 2 3 5`,`4 4 4
+4 4 4 2
+4 1 3 3
+3 1 3 4
+2 4 1 1`,`6 6 9
+1 1 4 2
+5 1 6 4
+5 2 3 4
+4 3 1 6
+1 5 1 3
+1 2 3 2
+2 6 4 6
+3 5 5 6
+6 6 5 5`]
+const color=i=>['#00877b','#d45e33','#7255b4','#237ab3','#ad4673','#728828','#a67210','#514790','#26716a'][i]||'hsl('+i*137%360+' 60% 40%)'
+let cells,pairs,paths,historyList,drag,raw
+const near=(a,b)=>a!==b&&Math.hypot(a.x-b.x,a.y-b.y)<61
+function parse(s){
+ const tokens=s.trim().split(/\s+/), map=new Map(), ps=[]
+ let j=0,R,C,N
+ function check(ok,msg='入力形式と数値を確認してください'){if(!ok)throw Error(msg)}
+ function num(t=tokens[j++]){check(/^\d+$/.test(t)&&+t>0&&+t<=6400);return +t}
+ function add(r,c){check(r<=R&&c<=C&&!map.has([r,c]+''),'マスが重複しているか範囲外です');map.set([r,c]+'',{r,c,x:c*60+(r%2?0:30),y:r*30*Math.sqrt(3)})}
+ if(['--shape','shape'].includes(tokens[0])||tokens[0].includes(',')){
+ if(!tokens[0].includes(','))j++
+ const lens=(tokens[j++]||'').split(',').map(x=>num(x))
+ R=lens.length;C=Math.max(...lens);check(R<=80&&C<=80)
+ lens.forEach((n,r)=>{for(let c=1;c<=n;c++)add(r+1,c+Math.floor((C-n)/2))})
+ N=(tokens.length-j)/4
+ }else{
+ const irr=tokens[0]==='irregular';if(irr)j++
+ R=num();C=num();N=num();check(R<=80&&C<=80)
+ if(irr){for(let k=num();k--; )add(num(),num())}
+ else for(let r=1;r<=R;r++)for(let c=1;c<=C;c++)add(r,c)
+ }
+ check(N>0&&tokens.length-j===4*N&&Number.isInteger(N),'ペア数と座標の個数を確認してください')
+ for(let i=0;i<N;i++){
+ const p=[0,1].map(()=>{const a=map.get([num(),num()]+'');check(a&&a.id==null,'ペア '+(i+1)+' の座標が重複しているか盤面外です');a.id=i;return a})
+ ps.push(p)
+ }
+ return [[...map.values()],ps]
+}
+function load(s){
+ [cells,pairs]=parse(s);raw=s;drag=null;paths=pairs.map(()=>[]);historyList=[]
+ const xs=cells.map(a=>a.x),ys=cells.map(a=>a.y)
+ svg.setAttribute('viewBox',[Math.min(...xs)-38,Math.min(...ys)-42,Math.max(...xs)-Math.min(...xs)+76,Math.max(...ys)-Math.min(...ys)+84].join(' '))
+ $('size').textContent=cells.length+' マス ・ '+pairs.length+' ペア'
+ render()
+}
+function render(){
+ let html='',used=2*pairs.length,n=0,dots=''
+ for(const a of cells){
+ let pts=[]
+ for(let k=0;k<6;k++){const t=k*Math.PI/3;pts.push([a.x+Math.sin(t)*34.641,a.y+Math.cos(t)*34.641])}
+ html+='<polygon points="'+pts.join(' ')+'" fill="#fffefa" stroke="#b5c9bf" stroke-width="1.25"/>'
+ }
+ paths.forEach((p,i)=>{
+ const done=p.length>1&&p.at(-1).id===i
+ n+=+done;used+=p.filter(a=>a.id==null).length
+ dots+='<span style="background:'+color(i)+(done?'':'19')+';color:'+(done?'white':color(i))+'">'+(done?'✓':i+1)+'</span>'
+ if(p.length>1)html+='<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" stroke="'+color(i)+'" points="'+p.map(a=>[a.x,a.y]).join(' ')+'"/>'
+ })
+ for(const a of cells)if(a.id!=null)html+='<circle cx="'+a.x+'" cy="'+a.y+'" r="21" fill="'+color(a.id)+'"/><text x="'+a.x+'" y="'+(a.y+7)+'" text-anchor="middle" style="font-size:'+(a.id>=99?13:20)+'px">'+(a.id+1)+'</text>'
+ svg.innerHTML=html
+ $('dots').innerHTML=dots;$('count').textContent=n+' / '+pairs.length;$('used').textContent=used+' / '+cells.length;$('bar').value=used/cells.length
+ $('win').hidden=n!==pairs.length||used!==cells.length
+ $('status').textContent=n===pairs.length?(used===cells.length?'クリア！':'あと '+(cells.length-used)+' マス使いましょう'):'残り '+(pairs.length-n)+' ペア'
+ $('undo').disabled=!historyList.length
+}
+function hit(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ return cells.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<=30)
+}
+svg.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ const a=hit(e);if(!a)return
+ const i=a.id??paths.findIndex(p=>p.includes(a));if(i<0)return
+ svg.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,i,before:paths[i],start:a,moved:false}
+ paths[i]=a.id!=null?[a]:paths[i].slice(0,paths[i].indexOf(a)+1)
+ render()
+}
+svg.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const a=hit(e),{i}=drag,p=paths[i]
+ if(!a||!near(p.at(-1),a))return
+ if(a===p.at(-2))p.pop()
+ else{
+ if(p.length>1&&p.at(-1).id!=null||a.id!=null&&a.id!==i||paths.some(q=>q.includes(a)))return
+ if(p.slice(0,-1).some(b=>near(a,b))){$('status').textContent='同じ線が隣り合っています';return}
+ p.push(a)
+ }
+ drag.moved=true;render()
+}
+svg.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const {i,before}=drag
+ if(paths[i].length===1)paths[i]=[]
+ if(paths[i].length!==before.length||before.some((a,k)=>paths[i][k]!==a)){
+ const old=paths.slice();old[i]=before;historyList.push(old)
+ }
+ drag=null;render()
+}
+svg.onlostpointercapture=svg.onpointercancel=e=>{if(drag?.id===e.pointerId){paths[drag.i]=drag.before;drag=null;render()}}
+$('undo').onclick=()=>{if(!drag&&historyList.length){paths=historyList.pop();render()}}
+$('clearAll').onclick=()=>{if(!drag&&paths.some(p=>p.length)){historyList.push(paths);paths=pairs.map(()=>[]);render()}}
+menu.onchange=()=>load(examples[menu.selectedIndex])
+$('edit').onclick=()=>{$('source').value=raw;$('file').value='';$('error').textContent='';$('modal').showModal()}
+$('closeBtn').onclick=()=>$('modal').close()
+$('file').onchange=async e=>{if(e.target.files.length)$('source').value=await e.target.files[0].text()}
+$('apply').onclick=()=>{try{load($('source').value);menu.selectedIndex=3;$('modal').close()}catch(e){$('error').textContent=e.message}}
+load(examples[0])
+</script></html>
