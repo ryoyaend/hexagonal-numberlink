@@ -1,0 +1,85 @@
+name: HEX LINK Pages
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 承認するIssue番号（空欄なら再公開のみ）
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hex-link-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      issues: read
+
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: 投稿された問題を追加
+        if: inputs.issue != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.issue }}
+        run: |
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" \
+            --jq 'select(.pull_request == null) | {issue: .}' \
+            > "$RUNNER_TEMP/post.json"
+
+          POST_FILE="$RUNNER_TEMP/post.json" node .github/add.cjs
+
+          git add puzzles/
+
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git commit -m "Add puzzle from issue #$NUMBER"
+            git push origin HEAD:main
+          fi
+
+      - name: 公開用ファイルを準備
+        run: |
+          mkdir public
+          cp -r index.html style.css script.js parser.js puzzles public/
+
+      - name: 公開用ファイルをアップロード
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+
+    steps:
+      - name: GitHub Pagesに公開
+        id: publish
+        uses: actions/deploy-pages@v4
