@@ -1,0 +1,254 @@
+/* ページ全体の基本設定 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #f6f6ef;
+  color: #183c38;
+  font: 15px system-ui, sans-serif;
+  margin: auto;
+  width: min(94%, 960px);
+}
+
+/* ヘッダーと横並びのレイアウト */
+header, nav, footer, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+header {
+  padding: 22px 0;
+  border-bottom: 1px solid #d5dfd8;
+}
+
+strong {
+  letter-spacing: 2px;
+  font-size: 17px;
+}
+
+strong b {
+  color: #098578;
+  font-size: 26px;
+  vertical-align: middle;
+}
+
+h1 {
+  font-size: clamp(21px, 4vw, 32px);
+  margin: 28px 0 18px;
+}
+
+/* ボタンと入力欄 */
+button, select, summary, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+button, select {
+  border: 1px solid #cfdbd4;
+  background: white;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+button:hover, select:hover {
+  background: #eef7f3;
+}
+
+button:disabled {
+  opacity: .45;
+}
+
+button.primary {
+  background: #136659;
+  color: white;
+  border: none;
+}
+
+/* 左側に盤面、右側に進み具合を配置 */
+main {
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  gap: 22px;
+  align-items: start;
+}
+
+article, aside, dialog {
+  background: white;
+  border: 1px solid #dee5df;
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 5px 18px #16373205;
+}
+
+article {
+  background: #edf3ed;
+}
+
+/* 六角形の盤面。touch-action で指を動かしたときのスクロールを防ぐ */
+svg {
+  display: block;
+  width: 100%;
+  height: min(55vh, 470px);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  margin: 10px auto;
+}
+
+text {
+  pointer-events: none;
+  font: bold 20px system-ui;
+  fill: white;
+}
+
+polygon:hover {
+  fill: #f7f9ec;
+}
+
+footer {
+  justify-content: center;
+}
+
+/* 進み具合と遊び方 */
+small, aside p {
+  color: #59716d;
+}
+
+aside p {
+  line-height: 1.85;
+  font-size: 14px;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #e4ebe6;
+  margin: 20px 0;
+}
+
+progress {
+  width: 100%;
+  accent-color: #118273;
+  height: 12px;
+  margin: 8px 0 14px;
+}
+
+#status {
+  font-weight: bold;
+  color: #097467;
+  min-height: 24px;
+}
+
+/* 盤面を指定するダイアログ */
+dialog {
+  width: min(94%, 500px);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: #10282566;
+}
+
+textarea, input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid #bdcec8;
+  border-radius: 9px;
+}
+
+textarea {
+  font: 16px monospace;
+}
+
+#error {
+  color: #ab3931;
+}
+
+/* 接続したペアとクリア表示 */
+#dots {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+
+#dots span {
+  border-radius: 50%;
+  padding: 5px;
+  min-width: 32px;
+  text-align: center;
+  font-weight: bold;
+}
+
+#win {
+  background: #fff0bd;
+  border-radius: 10px;
+  text-align: center;
+  padding: 10px;
+  font-weight: bold;
+}
+
+/* スマートフォンでは盤面と説明を縦に並べる */
+@media (max-width: 720px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  header {
+    padding: 12px 0;
+  }
+
+  article, aside {
+    padding: 14px;
+  }
+
+  svg {
+    height: min(90vw, 49vh);
+  }
+
+  h1 {
+    margin: 16px 0;
+  }
+
+  button, select {
+    padding: 9px;
+  }
+
+  strong {
+    font-size: 14px;
+  }
+}
+
+/* 長い問題名でも盤面からはみ出さないようにする */
+article {
+  min-width: 0;
+}
+
+#choice {
+  max-width: 65%;
+}
+
+#message, #local {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+#board:empty {
+  display: none;
+}
