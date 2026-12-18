@@ -1,4 +1,4 @@
-puzzle_001.txt 六角形
+puzzle_001.txt 3,4,5,4,3
 puzzle_002.txt 4 × 4
 puzzle_003.txt 6 × 6
 post_2.txt 投稿問題 #2
