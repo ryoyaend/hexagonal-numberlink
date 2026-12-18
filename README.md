@@ -80,7 +80,7 @@ URLが長すぎる場合はリポジトリの **Issue -> New issue** から本�
 
 1. Actions で `build` と `deploy` が両方成功したことを確認する。
 
-2. Issue #4 の場合、GitHub 上に `puzzles/post_5.txt` が作成され、`puzzles/list.txt` の末尾に次の行が追加される。
+2. Issue #4 の場合、GitHub 上に `puzzles/post_4.txt` が作成され、`puzzles/list.txt` の末尾に次の行が追加される。
 
 ```text
 post_4.txt 投稿問題 #4
@@ -91,11 +91,11 @@ post_4.txt 投稿問題 #4
 4. GitHub Actions が変更をコミットして push するために、手元の `main` も VSCode の「プル」または次のコマンドで更新する。
 
 ```text
-git pull --ff-only origin main
+git pull
 ```
 
 ```text
-git pull
+git pull --ff-only origin main
 ```
 
 5. Issues で該当する Issue を選択し、`Marked as` を `Compreted`
