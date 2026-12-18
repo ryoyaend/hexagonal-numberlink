@@ -83,7 +83,7 @@ URLが長すぎる場合はリポジトリの **Issue -> Nex issue** から本�
 2. Issue #4 の場合、GitHub 上に `puzzles/post_5.txt` が作成され、`puzzles/list.txt` の末尾に次の行が追加される。
 
 ```text
-post_t.txt 投稿問題 #4
+post_4.txt 投稿問題 #4
 ```
 
 3. 公開サイトを再読み込みし、一覧から「投稿問題 #4」を選んで盤面を確認する。確認後、対応する Issue を手動で閉じる。
