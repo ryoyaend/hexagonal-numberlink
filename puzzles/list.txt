@@ -1,7 +1,7 @@
 puzzle_001.txt 3,4,5,4,3
 puzzle_002.txt 4 × 4
 puzzle_003.txt 6 × 6
-puzzle_004.txt nonunique
+puzzle_004.txt nonunique [warning]
 post_2.txt 投稿問題 #2
 post_3.txt 投稿問題 #3
 post_4.txt 投稿問題 #4

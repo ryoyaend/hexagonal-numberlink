@@ -6,7 +6,7 @@
   <title>六角格子ナンバーリンク</title>
   <link rel="stylesheet" href="style.css">
   <script src="parser.js" defer></script>
-  <script src="script.js" defer></script>"
+  <script src="script.js" defer></script>
 </head>
 <body>
 
@@ -32,6 +32,14 @@
         <input type="file" id="folder" webkitdirectory multiple>
       </div>
       <div id="message" role="status"></div>
+
+      <!-- 特殊問題の注意書き-->
+      <div id="warning" role="status" hidden>
+        <strong>⚠️ 注意</strong>
+        <br>
+        この問題は遠回り禁止の制約とすべてのマスを使用する制約により、クリアすることができません。
+        検証のため追加されている問題です。
+      </div>
 
       <!-- 六角形、数字、線は JavaScript でここに描画します -->
       <svg id="board" aria-label="ナンバーリンク盤面"></svg>

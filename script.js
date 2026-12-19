@@ -279,6 +279,7 @@ byId('apply').onclick = function () {
     currentFile = '';
     menu.value = '';
     byId('message').textContent = '';
+    byId('warning').hidden = true;
     dialog.close();
   } catch (error) {
     byId('error').textContent = error.message;
@@ -311,6 +312,12 @@ async function selectPuzzle(name) {
     currentFile = name;
     menu.value = name;
     message.textContent = '';
+
+    // 選択された問題に注意書きが必要か確認する
+    const option = menu.selectedOptions[0];
+
+    byId('warning').hidden =
+      option?.dataset.warning !== 'true';
   } catch (error) {
     if (request !== requestNumber) return;
     menu.value = currentFile;
@@ -333,9 +340,24 @@ async function loadList(reader) {
       if (!/^[a-zA-Z0-9_-]+\.txt$/.test(name) || name === 'list.txt') {
         throw Error('ファイル名を確認してください。' + name);
       }
+      // 注意書きが必要な問題か確認する
+      const warning = title.at(-1) === '[warning]';
+
+      // 表示名から [warning] を取り除く
+      if (warning) {
+        title.pop();
+      }
+
       const label = title.join(' ') || name;
       const number = String(options.length + 1).padStart(2, '0');
-      options.push(new Option(number + '　' + label, name));
+
+      // 問題選択欄に追加する
+      const option = new Option(number + '　' + label, name);
+
+      // 注意書きの有無を保存する
+      option.dataset.warning = warning;
+
+      options.push(option);
     }
     if (!options.length) throw Error('list.txt に問題を登録してください。');
 
