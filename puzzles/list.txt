@@ -5,3 +5,4 @@ puzzle_004.txt nonunique [warning]
 post_2.txt 投稿問題 #2
 post_3.txt 投稿問題 #3
 post_4.txt 投稿問題 #4
+post_5.txt 投稿問題 #5
