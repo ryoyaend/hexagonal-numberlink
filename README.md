@@ -98,6 +98,14 @@ git pull
 git pull --ff-only origin main
 ```
 
+**git pull** せずにcommit and push してしまった場合、は、
+
+```text
+git pull --rebase origin main
+```
+
+を実行する。
+
 5. Issues で該当する Issue を選択し、`Marked as` を `Compreted`
 
 ## 参考
