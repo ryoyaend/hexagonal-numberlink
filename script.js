@@ -253,6 +253,20 @@ byId('closeBtn').onclick = function () {
   dialog.close();
 };
 
+// 盤面指定画面の外側をクリックしたら閉じる
+dialog.addEventListener('click', function (event) {
+  const rect = dialog.getBoundingClientRect();
+
+  if (
+    event.clientX < rect.left ||
+    event.clientX > rect.right ||
+    event.clientY < rect.top ||
+    event.clientY > rect.bottom
+  ) {
+    dialog.close();
+  }
+});
+
 byId('file').onchange = async function (event) {
   const file = event.target.files[0];
   if (file) byId('source').value = await file.text();
