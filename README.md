@@ -108,6 +108,18 @@ git pull --rebase origin main
 
 5. Issues で該当する Issue を選択し、`Marked as` を `Compreted`
 
+## ローカルで確認する方法
+
+次のコードをコードがあるディレクトリ内で実行すると、ローカルでサイトを確認することができます。
+
+Commit や push をせずに確認することができるので、微調整を重ねたいときなどに便利。
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+ブラウザで http://localhost:8000/ を開きます。終了は Ctrl+C です。
+
 ## 参考
 
 - https://www.nikoli.co.jp/ja/puzzles/numberlink/
