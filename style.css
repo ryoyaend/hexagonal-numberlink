@@ -265,3 +265,31 @@ article {
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* 入力例と盤面画像を横並びにする */
+.input-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 20px;
+  margin: 16px 0;
+}
+
+/* 入力例 */
+.input-example pre {
+  margin: 0;
+}
+
+/* 盤面画像 */
+.input-example img {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* スマートフォンでは縦並びにする */
+@media (max-width: 600px) {
+  .input-example {
+    flex-direction: column;
+  }
+}

@@ -60,7 +60,7 @@ jobs:
       - name: 公開用ファイルを準備
         run: |
           mkdir public
-          cp -r index.html style.css script.js parser.js puzzles public/
+          cp -r index.html style.css script.js parser.js puzzles images public/
 
       - name: 公開用ファイルをアップロード
         uses: actions/upload-pages-artifact@v4
