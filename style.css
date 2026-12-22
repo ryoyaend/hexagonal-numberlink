@@ -282,7 +282,7 @@ article {
 
 /* 盤面画像 */
 .input-example img {
-  width: 180px;
+  width: 100px;
   max-width: 100%;
   height: auto;
 }
