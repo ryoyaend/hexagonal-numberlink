@@ -293,3 +293,14 @@ article {
     flex-direction: column;
   }
 }
+
+.warning {
+  color: #dc2626;
+  background-color: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.6;
+}
