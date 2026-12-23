@@ -14,7 +14,7 @@ concurrency:
 jobs:
   verify:
     outputs:
-        result: ${{ steps.result.outputs.json }}
+      result: ${{ steps.result.outputs.json }}
     if: startsWith(github.event.issue.title, '[HEX LINK]')
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -81,7 +81,6 @@ jobs:
     timeout-minutes: 3
     permissions:
       issues: write
-
     steps:
       - name: 判定ラベルとコメントを更新
         uses: actions/github-script@v8
@@ -95,8 +94,6 @@ jobs:
             const repo = context.repo;
             const key = {...repo, issue_number: issue.number};
             const marker = '<!-- hex-link-verification-v1 -->';
-
-            // ラベルの色と表示するメッセージ
             const labels = {
               unique: ['238636', '一意解です'],
               nonunique: ['E99522', '複数の解があります'],
@@ -106,124 +103,55 @@ jobs:
               unsupported: ['BFDADC', '対応マス数を超えています'],
               error: ['666666', '判定に失敗しました。管理者はActionsを確認してください']
             };
-
-            // 判定中にIssueが編集されていないか確認
             const current = async () => {
               const {data} = await api.get(key);
-              return data.title === issue.title &&
-                data.body === issue.body ? data : null;
+              return data.title === issue.title && data.body === issue.body ? data : null;
             };
-
             const live = await current();
             if (!live) return;
-
-            const active = issue.title.toUpperCase()
-              .startsWith('[HEX LINK]');
-
-            // 判定結果を取得
-            const r = process.env.OK === 'success' &&
-              process.env.RESULT
+            const active = issue.title.toUpperCase().startsWith('[HEX LINK]');
+            const r = process.env.OK === 'success' && process.env.RESULT
               ? JSON.parse(process.env.RESULT) : {};
-
-            const status = Object.hasOwn(labels, r.status)
-              ? r.status : 'error';
-
+            const status = Object.hasOwn(labels, r.status) ? r.status : 'error';
             const name = active ? 'hex-' + status : null;
-
-            // 古い判定ラベルを削除
             for (const label of live.labels) {
-              if (label.name.startsWith('hex-') &&
-                  Object.hasOwn(labels, label.name.slice(4)) &&
-                  label.name !== name) {
-                await api.removeLabel({
-                  ...key,
-                  name: label.name
-                });
+              if (label.name.startsWith('hex-') && Object.hasOwn(labels, label.name.slice(4))
+                  && label.name !== name) {
+                await api.removeLabel({...key, name: label.name});
               }
             }
-
-            // 既存の自動コメントを検索
-            const comments = await github.paginate(
-              api.listComments,
-              {...key, per_page: 100}
-            );
-
-            const old = comments.find(c =>
-              c.user?.login === 'github-actions[bot]' &&
-              c.body?.startsWith(marker)
-            );
-
+            const comments = await github.paginate(api.listComments, {...key, per_page: 100});
+            const old = comments.find(c => c.user?.login === 'github-actions[bot]' &&
+              c.body?.startsWith(marker));
             if (!active && !old) return;
-
-            // ラベルが存在しなければ作成
             if (active) {
               try {
                 await api.getLabel({...repo, name});
               } catch (e) {
                 if (e.status !== 404) throw e;
-
                 try {
-                  await api.createLabel({
-                    ...repo,
-                    name,
-                    color: labels[status][0]
-                  });
+                  await api.createLabel({...repo, name, color: labels[status][0]});
                 } catch (conflict) {
                   if (conflict.status !== 422) throw conflict;
                   await api.getLabel({...repo, name});
                 }
               }
-
               if (!await current()) return;
-
-              // Issueにラベルを追加
-              await api.addLabels({
-                ...key,
-                labels: [name]
-              });
+              await api.addLabels({...key, labels: [name]});
             }
-
-            // コメントの内容を作成
-            const lines = [
-              marker,
-              '### HEX LINK ｜ ZDD solver の判定',
-              active
-                ? '**' + labels[status][1] + '**'
-                : 'タイトル変更により判定対象外になりました。',
-              ''
-            ];
-
+            const lines = [marker, '### HEX LINK ｜ ZDD solver の判定',
+              active ? '**' + labels[status][1] + '**' : 'タイトル変更により判定対象外になりました。', ''];
             if (active) {
               for (const [field, title, unit] of [
-                ['cells', 'マス数', ''],
-                ['pairs', 'ペア数', ''],
-                ['solutions', '解の個数', ''],
-                ['seconds', '計算時間', ' 秒']
+                ['cells','マス数',''], ['pairs','ペア数',''],
+                ['solutions','解の個数（全マス使用）',''],
+                ['solutions_allow_unused','解の個数（未使用マスを許可）',''], ['seconds','計算時間',' 秒']
               ]) {
-                if (Number.isFinite(r[field])) {
-                  lines.push(
-                    '- ' + title + '　' + r[field] + unit
-                  );
-                }
+                if (Number.isFinite(r[field])) lines.push('- ' + title + '　' + r[field] + unit);
               }
-
-              lines.push(
-                '',
-                '問題一覧への追加は管理者が手動で承認します。'
-              );
+              lines.push('', '問題一覧への追加は管理者が手動で承認します。');
             }
-
             if (!await current()) return;
-
             const body = lines.join('\n');
-
-            // コメントの新規作成または更新
-            if (!old) {
-              await api.createComment({...key, body});
-            } else if (old.body !== body) {
-              await api.updateComment({
-                ...repo,
-                comment_id: old.id,
-                body
-              });
-            }
+            if (!old) await api.createComment({...key, body});
+            else if (old.body !== body) await api.updateComment({...repo, comment_id: old.id, body});

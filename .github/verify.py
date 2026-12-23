@@ -56,31 +56,40 @@ def solver_input(board):
     return '\n'.join(lines) + '\n'
 
 def verify(body, solver, timeout=60):
-        try:
-            board = read_board(body)
-        except ValueError:
-            return {'status': 'invalid'}
-        info = {'cells': len(board['cells']), 'pairs': board['pairCount']}
-        if info['cells'] > MAX_CELLS:
-            return dict(info, status='unsupported')
-        with tempfile.TemporaryDirectory() as folder:
-            puzzle = Path(folder) / 'puzzle.txt'
-            puzzle.write_text(solver_input(board), encoding='utf-8')
-            start = time.monotonic()
+    try:
+        board = read_board(body)
+    except ValueError:
+        return {'status': 'invalid'}
+    info = {'cells': len(board['cells']), 'pairs': board['pairCount']}
+    if info['cells'] > MAX_CELLS:
+        return dict(info, status='unsupported')
+    with tempfile.TemporaryDirectory() as folder:
+        puzzle = Path(folder) / 'puzzle.txt'
+        puzzle.write_text(solver_input(board), encoding='utf-8')
+        start = time.monotonic()
+        for relaxed in (False, True):
+            flags = ['--allow-unused'] if relaxed else []
+            rule = 'unused cells allowed' if relaxed else 'all cells covered'
+            remaining = timeout - (time.monotonic() - start)
             try:
                 result = subprocess.run(
-                    [str(solver.resolve()), '--max', '0', str(puzzle)],
+                    [str(solver.resolve()), '--max', '0', *flags, str(puzzle)],
                     cwd=folder, capture_output=True, text=True,
-                    timeout=timeout, env={'PATH': os.defpath})
+                    timeout=max(0, remaining), env={'PATH': os.defpath})
             except subprocess.TimeoutExpired:
                 return dict(info, status='timeout', seconds=timeout)
-        info['seconds'] = round(time.monotonic() - start, 4)
-        match = re.search(r'^#solutions[ \t]*=[ \t]*([0-9]+)[ \t]*$', result.stdout, re.M)
-        if result.returncode or not match or 'Rule = all cells covered' not in result.stdout:
-            return dict(info, status='error')
-        count = int(match[1])
-        status = 'unique' if count == 1 else 'nonunique' if count > 1 else 'unsolvable'
-        return dict(info, status=status, solutions=count)
+            info['seconds'] = round(time.monotonic() - start, 4)
+            match = re.search(r'^#solutions[ \t]*=[ \t]*([0-9]+)[ \t]*$', result.stdout, re.M)
+            if result.returncode or not match or 'Rule = ' + rule not in result.stdout.splitlines():
+                return dict(info, status='error')
+            count = int(match[1])
+            info['solutions_allow_unused' if relaxed else 'solutions'] = count
+            if count == 0:
+                # 全マス使用の解は、未使用マスを許可しても必ず残る。
+                return dict(info, status='error' if relaxed else 'unsolvable')
+            if count > 1:
+                return dict(info, status='nonunique')
+        return dict(info, status='unique')
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
