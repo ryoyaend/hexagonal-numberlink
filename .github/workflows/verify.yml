@@ -1,0 +1,68 @@
+name: HEX LINK Verify
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-issue-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: startsWith(github.event.issue.title, '[HEX LINK]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Web版の判定プログラムを取得
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: solverのビルドに必要なファイルを取得
+        uses: actions/checkout@v6
+        with:
+          repository: ryoyaend/TdZdd-private
+          ref: master
+          token: ${{ secrets.TDZDD_READ_TOKEN }}
+          persist-credentials: false
+          path: TdZdd-private
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /include/
+            /apps/hexnumberlink_zdd_iregular/Makefile
+            /apps/hexnumberlink_zdd_iregular/src/
+
+      - name: solverを再ビルド
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          if ! make -B -C TdZdd-private/apps/hexnumberlink_zdd_iregular > /dev/null 2>&1; then
+            echo "::error::solverのビルドに失敗しました。masterのMakefileとincludeを確認してください。"
+            exit 1
+          fi
+
+      - name: 一意解判定
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          ulimit -v 4194304
+          python3 .github/verify.py --issue "$GITHUB_EVENT_PATH" | tee "$RUNNER_TEMP/result.json"
+
+      - name: 判定結果を実行概要に表示
+        if: always()
+        shell: bash
+        run: |
+          if [[ -s "$RUNNER_TEMP/result.json" ]]; then
+            echo '### 一意解判定' >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/result.json" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '判定できませんでした。失敗したステップを確認してください。' >> "$GITHUB_STEP_SUMMARY"
+          fi
