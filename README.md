@@ -98,7 +98,7 @@ git pull
 git pull --ff-only origin main
 ```
 
-**git pull** せずにcommit and push してしまった場合、は、
+**git pull** せずにローカルリポジトリを変更し、 commit and push してしまった場合は、
 
 ```text
 git pull --rebase origin main
