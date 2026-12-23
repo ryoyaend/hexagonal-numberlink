@@ -33,18 +33,64 @@ jobs:
         with:
           ref: main
 
-      - name: 投稿された問題を追加
+      - name: solverのビルドに必要なファイルを取得
+        if: inputs.issue != ''
+        uses: actions/checkout@v6
+        with:
+          repository: ryoyaend/TdZdd-private
+          ref: master
+          token: ${{ secrets.TDZDD_READ_TOKEN }}
+          persist-credentials: false
+          path: TdZdd-private
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /include/
+            /apps/hexnumberlink_zdd_iregular/Makefile
+            /apps/hexnumberlink_zdd_iregular/src/
+
+      - name: solverを再ビルド
+        if: inputs.issue != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          if ! make -B -C TdZdd-private/apps/hexnumberlink_zdd_iregular > /dev/null 2>&1; then
+            echo "::error::solverのビルドに失敗しました。masterのMakefileとincludeを確認してください。"
+            exit 1
+          fi
+
+      - name: 最新の投稿を取得
         if: inputs.issue != ''
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ inputs.issue }}
         run: |
+          set -euo pipefail
           [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
 
           gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" \
             --jq 'select(.pull_request == null) | {issue: .}' \
             > "$RUNNER_TEMP/post.json"
 
+      - name: 登録前に一意解を再確認
+        if: inputs.issue != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          ulimit -v 4194304
+          python3 .github/verify.py --issue "$RUNNER_TEMP/post.json" | tee "$RUNNER_TEMP/result.json"
+          if ! jq -e '.status == "unique" and .solutions == 1 and .solutions_allow_unused == 1' "$RUNNER_TEMP/result.json" >/dev/null; then
+            echo "::error::一意解を確認できないため、登録を中止しました。"
+            exit 1
+          fi
+
+      - name: 判定済みの問題を追加
+        if: inputs.issue != ''
+        env:
+          NUMBER: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
           POST_FILE="$RUNNER_TEMP/post.json" node .github/add.cjs
 
           git add puzzles/
@@ -60,7 +106,7 @@ jobs:
       - name: 公開用ファイルを準備
         run: |
           mkdir public
-          cp -r index.html style.css script.js parser.js puzzles images public/
+          cp -r index.html style.css script.js parser.js puzzles public/
 
       - name: 公開用ファイルをアップロード
         uses: actions/upload-pages-artifact@v4
