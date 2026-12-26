@@ -304,3 +304,14 @@ article {
   font-weight: bold;
   line-height: 1.6;
 }
+
+pre {
+    text-align: Left;
+    white-space: normal;
+}
+
+pre code {
+    display: inline-block;
+    text-align: left;
+    white-space: pre-line;
+}
